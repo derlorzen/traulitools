@@ -125,10 +125,10 @@ test('Kompletter Ablauf: Import, Mitbewerber, Abruf, Übersicht', async () => {
     assert.ok(cookie && cookie !== saved);
 
     // Einstellungen: Secret wird nie zurückgegeben
-    await call('/api/settings', { own_name: 'BelKai', own_url: 'https://www.belkai.de/x', shopware_url: 'https://www.belkai.de', shopware_client_id: 'SWIA123', shopware_client_secret: 'geheim' }, 'PUT');
+    await call('/api/settings', { own_name: 'Beispielshop', own_url: 'https://www.example.com/x', shopware_url: 'https://www.example.com', shopware_client_id: 'SWIA123', shopware_client_secret: 'geheim' }, 'PUT');
     const st = (await call('/api/settings')).json;
     assert.equal(st.shopware_secret_set, true);
-    assert.equal(st.own_url, 'https://www.belkai.de');
+    assert.equal(st.own_url, 'https://www.example.com');
     assert.ok(!JSON.stringify(st).includes('geheim'));
     assert.equal((await call('/api/overview')).json.config.shopware, true);
 
@@ -187,7 +187,7 @@ test('Kompletter Ablauf: Import, Mitbewerber, Abruf, Übersicht', async () => {
     assert.equal(st2.openai_key_set, true);
     assert.equal(st2.openai_model, 'test-model');
     assert.ok(!JSON.stringify(st2).includes('sk-test-123'));
-    assert.equal(st2.own_name, 'BelKai'); // teilweises Speichern lässt andere Einstellungen unberührt
+    assert.equal(st2.own_name, 'Beispielshop'); // teilweises Speichern lässt andere Einstellungen unberührt
     assert.equal((await call('/api/settings/openai/test', {})).json.ok, true);
 
     const confirm = await call(`/api/matches/${mh.id}/confirm`, {});

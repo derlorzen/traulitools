@@ -46,7 +46,7 @@ const SCRAPE_HOURS = String(process.env.SCRAPE_HOURS ?? '6,18').split(',').map((
 export function createApp(db, { dataDir = null } = {}) {
   initSecrets(dataDir);
   initAiBudget(db);
-  const ownName = () => getSetting(db, 'own_name') || process.env.OWN_SHOP_NAME || 'BelKai';
+  const ownName = () => getSetting(db, 'own_name') || process.env.OWN_SHOP_NAME || 'Eigener Shop';
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -810,7 +810,7 @@ export function createApp(db, { dataDir = null } = {}) {
     // Search Console
     if (typeof b.gsc_site === 'string') {
       const site = b.gsc_site.trim();
-      if (site && !/^(sc-domain:[a-z0-9.-]+|https?:\/\/\S+\/)$/i.test(site)) throw bad('Property: „sc-domain:belkai.de“ (Domain-Property) oder vollständige URL mit / am Ende, z. B. „https://www.belkai.de/“');
+      if (site && !/^(sc-domain:[a-z0-9.-]+|https?:\/\/\S+\/)$/i.test(site)) throw bad('Property: „sc-domain:example.com“ (Domain-Property) oder vollständige URL mit / am Ende, z. B. „https://shop.example.com/“');
       setSetting(db, 'gsc_site', site);
     }
     if (b.gsc_service_account && String(b.gsc_service_account).trim()) saveServiceAccount(db, String(b.gsc_service_account).trim());
@@ -1084,7 +1084,7 @@ export function seedCompetitors(db, file = process.env.COMPETITORS_FILE || './da
 }
 
 /**
- * Einmalige Grundeinrichtung aus data/bootstrap.json (im Repo): eigene Sitemap, Import der ersten Artikel,
+ * Optionale einmalige Grundeinrichtung aus einer eigenen Bootstrap-Datei: eigene Sitemap, Import der ersten Artikel,
  * Mitbewerber anlegen (nur wenn es sie noch nicht gibt). Wird pro "id" nur einmal vollständig ausgeführt;
  * wird der Server mitten im Import neu gestartet, läuft er beim nächsten Start weiter (importierte Seiten werden übersprungen).
  */

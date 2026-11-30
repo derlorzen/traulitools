@@ -7,8 +7,8 @@ import * as cheerio from 'cheerio';
 
 const words = (n) => Array.from({ length: n }, (_, i) => `Wort${i}`).join(' ');
 // Shopware-6-typische Seite mit Microdata
-const good = (price) => `<!doctype html><html><head><title>Hansgrohe Talis E Waschtischarmatur 110 chrom | BelKai</title>
-<meta name="description" content="Hansgrohe Talis E 110 Waschtischarmatur in Chrom mit Ablaufgarnitur. Schnell geliefert von BelKai, Ihrem Fachhändler für Bad und Sanitär.">
+const good = (price) => `<!doctype html><html><head><title>Hansgrohe Talis E Waschtischarmatur 110 chrom | Beispielshop</title>
+<meta name="description" content="Hansgrohe Talis E 110 Waschtischarmatur in Chrom mit Ablaufgarnitur. Schnell geliefert von Beispielshop, Ihrem Fachhändler für Bad und Sanitär.">
 <link rel="canonical" href="/p/good"><meta property="og:title" content="x"><meta property="og:image" content="x.jpg"></head><body>
 <header><img src="logo.png"></header>
 <div itemscope itemtype="https://schema.org/Product"><h1 itemprop="name">Hansgrohe Talis E 110</h1>

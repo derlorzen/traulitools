@@ -19,7 +19,7 @@ const srv = http.createServer((req, res) => {
     if (req.url === '/v3/serp/google/organic/tasks_ready') return send({ tasks: [{ result: posted.map((t) => ({ id: `t-${t.tag}`, tag: t.tag })) }] });
     const m = /task_get\/regular\/t-(\d+)/.exec(req.url);
     if (m) {
-      const items = Array.from({ length: 50 }, (_, i) => ({ type: 'organic', rank_group: i + 1, domain: i + 1 === ownRank ? 'www.belkai.de' : i === 1 ? 'www.unidomo.de' : `shop${i}.test`, url: i + 1 === ownRank ? 'https://www.belkai.de/p/a1/' : `https://x${i}.test/`, title: `T${i}` }));
+      const items = Array.from({ length: 50 }, (_, i) => ({ type: 'organic', rank_group: i + 1, domain: i + 1 === ownRank ? 'www.example.com' : i === 1 ? 'www.unidomo.de' : `shop${i}.test`, url: i + 1 === ownRank ? 'https://www.example.com/p/a1/' : `https://x${i}.test/`, title: `T${i}` }));
       items.splice(3, 0, { type: 'paid', rank_group: 1, domain: 'ads.test' });
       return send({ tasks: [{ status_code: 20000, result: [{ items }] }] });
     }
@@ -38,9 +38,9 @@ test('Keyword-Monitoring: anlegen, abrufen, auswerten, Vorschläge', async (t) =
   process.env.SECRET_KEY ||= 'test-schluessel-test-schluessel-1234';
   initSecrets(null);
   const db = openDb(':memory:');
-  upsertProducts(db, [{ number: 'A1', name: 'Hansgrohe Talis E Waschtischarmatur 110 chrom', manufacturer: 'Hansgrohe', price: 99, url: 'https://www.belkai.de/p/a1/' }], 'csv');
+  upsertProducts(db, [{ number: 'A1', name: 'Hansgrohe Talis E Waschtischarmatur 110 chrom', manufacturer: 'Hansgrohe', price: 99, url: 'https://www.example.com/p/a1/' }], 'csv');
   db.prepare("INSERT INTO competitors(name, base_url) VALUES ('unidomo','https://www.unidomo.de')").run();
-  db.prepare("INSERT INTO seo_queries(page, query, clicks, impressions, ctr, position) VALUES ('belkai.de/p/a1','Talis E 110',4,300,0.013,9.2),('belkai.de/p/a1','hansgrohe armatur',1,50,0.02,14)").run();
+  db.prepare("INSERT INTO seo_queries(page, query, clicks, impressions, ctr, position) VALUES ('example.com/p/a1','Talis E 110',4,300,0.013,9.2),('example.com/p/a1','hansgrohe armatur',1,50,0.02,14)").run();
   db.prepare('INSERT INTO product_sales(product_id, units_30, revenue_30, units_90, revenue_90) VALUES (1,2,200,6,600)').run();
   setSetting(db, 'dfs_login', 'api@test');
   setSetting(db, 'dfs_password', 'pw', { secret: true });

@@ -26,7 +26,7 @@ test('Google Ads: Kosten je Artikel, Gewinn nach Werbung, Chancen, Suchbegriffe 
       seen.headers = req.headers;
       const q = JSON.parse(b).query;
       const met = (cost, clicks, conv, value) => ({ impressions: String(clicks * 20), clicks: String(clicks), costMicros: String(Math.round(cost * 1e6)), conversions: conv, conversionsValue: value });
-      if (q.includes('FROM customer ')) return send({ results: [{ customer: { descriptiveName: 'BelKai', currencyCode: 'EUR', id: '1234567890' } }] });
+      if (q.includes('FROM customer ')) return send({ results: [{ customer: { descriptiveName: 'Beispielshop', currencyCode: 'EUR', id: '1234567890' } }] });
       if (q.includes('FROM campaign ')) return send({ results: [
         { campaign: { advertisingChannelType: 'PERFORMANCE_MAX' }, metrics: met(300, 400, 6, 900) },
         { campaign: { advertisingChannelType: 'SEARCH' }, metrics: met(100, 120, 2, 300) },
@@ -57,13 +57,13 @@ test('Google Ads: Kosten je Artikel, Gewinn nach Werbung, Chancen, Suchbegriffe 
     const im = db.prepare("INSERT INTO matches(product_id, competitor_id, status, price, availability, last_checked) VALUES (?, 1, 'ok', ?, 'in_stock', '2026-11-20')");
     im.run(3, 150); // A3: Mitbewerber 25 % günstiger
     im.run(4, 330); // A4: du bist günstiger, nicht beworben
-    db.prepare("INSERT INTO seo_queries(page, query, clicks, impressions, ctr, position) VALUES ('belkai.de/brause', 'brause chrom', 40, 900, 0.04, 2.1)").run();
+    db.prepare("INSERT INTO seo_queries(page, query, clicks, impressions, ctr, position) VALUES ('example.com/brause', 'brause chrom', 40, 900, 0.04, 2.1)").run();
     saveServiceAccount(db, JSON.stringify({ type: 'service_account', client_email: 'sa@x.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }));
     setSetting(db, 'ads_customer_id', '1234567890');
     setSetting(db, 'ads_login_customer_id', '9999999999');
 
     const t = await adsTest(db);
-    assert.deepEqual([t.name, t.currency, t.version], ['BelKai', 'EUR', 'v24']);
+    assert.deepEqual([t.name, t.currency, t.version], ['Beispielshop', 'EUR', 'v24']);
     assert.equal(seen.headers['login-customer-id'], '9999999999');
     assert.equal(seen.headers['developer-token'], undefined);
     const r = await syncAds(db);

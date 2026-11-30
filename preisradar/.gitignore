@@ -1,3 +1,5 @@
 node_modules
 data/*.db*
 .env
+data/bootstrap.json
+data/competitors.json

@@ -23,7 +23,7 @@ test('Kanal-Rechner', () => {
 // Nachgebautes eBay
 const calls = [];
 const trade = (name, body) => {
-  if (name === 'GetUser') return '<GetUserResponse><Ack>Success</Ack><User><UserID>belkai_de</UserID></User></GetUserResponse>';
+  if (name === 'GetUser') return '<GetUserResponse><Ack>Success</Ack><User><UserID>beispielshop_de</UserID></User></GetUserResponse>';
   if (name === 'GetMyeBaySelling') return `<GetMyeBaySellingResponse><Ack>Success</Ack><ActiveList><PaginationResult><TotalNumberOfPages>1</TotalNumberOfPages></PaginationResult><ItemArray>
     <Item><ItemID>111</ItemID><Title>Grohe Eurosmart</Title><SKU>A2</SKU><Quantity>5</Quantity><QuantityAvailable>4</QuantityAvailable><SellingStatus><CurrentPrice>129.00</CurrentPrice><QuantitySold>1</QuantitySold></SellingStatus><ListingDetails><ViewItemURL>https://www.ebay.de/itm/111</ViewItemURL></ListingDetails></Item>
     <Item><ItemID>222</ItemID><Title>Fremd</Title><SKU>XYZ</SKU><Quantity>1</Quantity><SellingStatus><CurrentPrice>9.00</CurrentPrice></SellingStatus></Item>
@@ -50,7 +50,7 @@ const srv = http.createServer((req, res) => {
       res.setHeader('content-type', 'application/json');
       return res.end(JSON.stringify({ itemSummaries: [
         { itemId: 'v1', title: 'A', price: { value: '95.00' }, shippingOptions: [{ shippingCost: { value: '4.90' } }], seller: { username: 'badshop' }, itemWebUrl: 'https://ebay.de/itm/v1' },
-        { itemId: 'v2', title: 'B', price: { value: '90.00' }, shippingOptions: [{ shippingCost: { value: '0.00' } }], seller: { username: 'belkai_de' }, itemWebUrl: 'https://ebay.de/itm/v2' },
+        { itemId: 'v2', title: 'B', price: { value: '90.00' }, shippingOptions: [{ shippingCost: { value: '0.00' } }], seller: { username: 'beispielshop_de' }, itemWebUrl: 'https://ebay.de/itm/v2' },
         { itemId: 'v3', title: 'C', price: { value: '97.50' }, seller: { username: 'other' }, itemWebUrl: 'https://ebay.de/itm/v3' },
       ] }));
     }
@@ -81,10 +81,10 @@ test('eBay: Verbinden, Angebote lesen, Mitbewerber, Einstellen, Chancen, JTL-Exp
   db.prepare('INSERT INTO product_sales(product_id, units_30, revenue_30, units_90, revenue_90) VALUES (1,18,2160,30,3600),(2,1,119,2,238)').run();
   setSetting(db, 'ebay_client_id', 'app');
   setSetting(db, 'ebay_client_secret', 'sec', { secret: true });
-  setSetting(db, 'ebay_runame', 'Belkai-RuName');
+  setSetting(db, 'ebay_runame', 'Beispielshop-RuName');
 
   const url = eb.authorizeUrl(db);
-  assert.match(url, /^https:\/\/auth\.test\/oauth2\/authorize\?client_id=app&redirect_uri=Belkai-RuName/);
+  assert.match(url, /^https:\/\/auth\.test\/oauth2\/authorize\?client_id=app&redirect_uri=Beispielshop-RuName/);
   const state = new URL(url).searchParams.get('state');
   await assert.rejects(eb.exchangeCode(db, 'good', 'falsch'), /abgelaufen oder ungültig/);
   eb.authorizeUrl(db); // neuer state
@@ -93,7 +93,7 @@ test('eBay: Verbinden, Angebote lesen, Mitbewerber, Einstellen, Chancen, JTL-Exp
   await eb.exchangeCode(db, 'good', st2);
   const cfg = eb.ebayConfig(db);
   assert.equal(cfg.connected, true);
-  assert.equal(cfg.username, 'belkai_de');
+  assert.equal(cfg.username, 'beispielshop_de');
 
   const s = await eb.syncListings(db);
   assert.deepEqual(s, { listings: 2, matched: 1, unmatched: 1 });
@@ -101,7 +101,7 @@ test('eBay: Verbinden, Angebote lesen, Mitbewerber, Einstellen, Chancen, JTL-Exp
   assert.equal(l.product_id, 2);
   assert.equal(l.quantity, 4);
 
-  // Mitbewerber: eigenes Angebot (belkai_de) zählt nicht, günstigstes inkl. Versand
+  // Mitbewerber: eigenes Angebot (beispielshop_de) zählt nicht, günstigstes inkl. Versand
   const m = await eb.marketCheck(db, { id: 1, ean: '4059625000001' });
   assert.equal(m.offers, 2);
   assert.equal(m.min_total, 97.5);

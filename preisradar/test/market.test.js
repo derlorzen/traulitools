@@ -9,7 +9,7 @@ import { openDb, upsertProducts } from '../src/db.js';
 import { setSetting, getSetting, initSecrets } from '../src/settings.js';
 import { money, normOffer } from '../src/sources/util.js';
 import idealo from '../src/sources/idealo.js';
-import { lookupBatch, sourceView, productMarket, marketMap, discoveredShops, dueFor, sourceOverview, spendMonth, startJob, jobs, competitorMatcher, setSelected, saveMarketSettings, sourceConfig, activeSources } from '../src/market.js';
+import { lookupBatch, sourceView, productMarket, marketMap, discoveredShops, dueFor, sourceOverview, spendMonth, startJob, jobs, competitorMatcher, setSelected, saveMarketSettings, sourceConfig, activeSources, ownNames } from '../src/market.js';
 
 test('Preise und Angebote verschiedener Actors lesen', () => {
   assert.equal(money('87,99'), 87.99);
@@ -54,12 +54,12 @@ const srv = http.createServer((req, res) => {
       const out = [];
       if (eans.includes('4005176314964')) out.push({ ean: '4005176314964', found: true, idealo_sku: '123', url: 'https://www.idealo.de/preisvergleich/OffersOfProduct/123.html', title: 'Grohe Eurosmart', offer_count: 4, offers: [
         { shop: 'Megabad', total_price: 95.9, price_text: '95,90', shipping_included: true, position: 1 },
-        { shop: 'BelKai', total_price: 99.9, price_text: '94,95', shipping_cost_text: '4,95 €', position: 2 },
+        { shop: 'Beispielshop', total_price: 99.9, price_text: '94,95', shipping_cost_text: '4,95 €', position: 2 },
         { shop: 'Reuter.de', total_price: 109, price_text: '109,00', shipping_included: true, position: 3 },
         { shop: 'Amazon', total_price: 112.5, price_text: '112,50', shipping_included: true, position: 4 },
       ] });
       if (eans.includes('4005176000001')) out.push({ ean: '4005176000001', found: true, offers: [
-        { shop: 'BelKai', total_price: 50, shipping_included: true }, { shop: 'Megabad', total_price: 59, shipping_included: true },
+        { shop: 'Beispielshop', total_price: 50, shipping_included: true }, { shop: 'Megabad', total_price: 59, shipping_included: true },
       ] });
       return res.end(JSON.stringify(out));
     }
@@ -73,7 +73,7 @@ test('Marktquelle idealo über Apify', async (t) => {
   process.env.APIFY_API_BASE = `http://127.0.0.1:${srv.address().port}`;
   initSecrets(null);
   const db = openDb(':memory:');
-  setSetting(db, 'own_name', 'BelKai');
+  setSetting(db, 'own_name', 'Beispielshop');
   upsertProducts(db, [
     { number: 'A1', ean: '4005176314964', name: 'Grohe Eurosmart', price: 99.9 },
     { number: 'A2', ean: '4005176000001', name: 'Ablauf', price: 50 },
@@ -115,7 +115,7 @@ test('Marktquelle idealo über Apify', async (t) => {
   assert.equal(v.data.gap_pct, 4.2);
   assert.equal(v.data.offers_list.find((o) => o.shop === 'Reuter.de').competitor, 'Reuter', 'Händler dem Mitbewerber zugeordnet');
   assert.equal(v.data.offers_list.find((o) => o.shop === 'Amazon').marketplace, 'amazon');
-  assert.equal(v.data.offers_list.find((o) => o.shop === 'BelKai').shipping, 4.95);
+  assert.equal(v.data.offers_list.find((o) => o.shop === 'Beispielshop').shipping, 4.95);
   assert.equal(v.data.history.length, 1);
   assert.equal(productMarket(db, ids.A1).best.source, 'idealo');
   // Artikel 2: günstigster, 18 % Luft bis zum nächsten
@@ -130,7 +130,7 @@ test('Marktquelle idealo über Apify', async (t) => {
   db.prepare("UPDATE market_products SET checked_at='2020-01-01T00:00:00Z' WHERE product_id=?").run(ids.A3);
   assert.deepEqual(dueFor(db, 'idealo', 10).map((p) => p.id), [ids.A3]);
 
-  // Entdeckte Händler: Megabad (nicht angelegt) und Amazon, nicht Reuter (angelegt) und nicht BelKai (eigener Shop)
+  // Entdeckte Händler: Megabad (nicht angelegt) und Amazon, nicht Reuter (angelegt) und nicht Beispielshop (eigener Shop)
   const shops = discoveredShops(db);
   assert.deepEqual(shops.map((s) => s.shop).sort(), ['Amazon', 'Megabad']);
   assert.equal(shops.find((s) => s.shop === 'Megabad').cheaper, 1);
@@ -200,7 +200,7 @@ test('Übernahme der Daten aus der ersten idealo-Version', () => {
     CREATE TABLE IF NOT EXISTS idealo_offers (product_id INTEGER NOT NULL, position INTEGER, shop TEXT NOT NULL, shop_id TEXT, price REAL, shipping REAL, total REAL NOT NULL, delivery TEXT, marketplace TEXT, own INTEGER NOT NULL DEFAULT 0, competitor_id INTEGER);
     CREATE TABLE IF NOT EXISTS idealo_history (product_id INTEGER NOT NULL, day TEXT NOT NULL, min_total REAL, own_total REAL, offers INTEGER, PRIMARY KEY(product_id, day));`);
   db.prepare("INSERT INTO idealo_products VALUES (?, '4005176314964', '2026-11-18T10:00:00Z', 1, '123', 'https://www.idealo.de/x', 'X', 2, 95.9, 'Megabad', 2, 99.9, NULL, NULL)").run(a1);
-  db.prepare("INSERT INTO idealo_offers VALUES (?, 1, 'Megabad', NULL, 95.9, 0, 95.9, NULL, NULL, 0, NULL), (?, 2, 'BelKai', NULL, 94.95, 4.95, 99.9, NULL, NULL, 1, NULL)").run(a1, a1);
+  db.prepare("INSERT INTO idealo_offers VALUES (?, 1, 'Megabad', NULL, 95.9, 0, 95.9, NULL, NULL, 0, NULL), (?, 2, 'Beispielshop', NULL, 94.95, 4.95, 99.9, NULL, NULL, 1, NULL)").run(a1, a1);
   db.prepare("INSERT INTO idealo_history VALUES (?, '2026-11-18', 95.9, 99.9, 1)").run(a1);
   db.prepare('UPDATE products SET idealo_on=1 WHERE id IN (?, ?)').run(a1, a2);
   setSetting(db, 'idealo_dismissed', 'Billigheimer');
@@ -224,4 +224,28 @@ test('Übernahme der Daten aus der ersten idealo-Version', () => {
   db.close();
   fs.rmSync(dir, { recursive: true, force: true });
   assert.ok(DatabaseSync);
+});
+
+test('Eigener Shop: keine Händleridentität ohne Konfiguration', () => {
+  const saved = [process.env.OWN_SHOP_NAME, process.env.OWN_SHOP_URL];
+  delete process.env.OWN_SHOP_NAME;
+  delete process.env.OWN_SHOP_URL;
+  const db = openDb(':memory:');
+  try {
+    assert.deepEqual(ownNames(db), []);
+    process.env.OWN_SHOP_NAME = 'Umgebungs-Shop';
+    process.env.OWN_SHOP_URL = 'https://www.example.com';
+    assert.deepEqual(ownNames(db), ['Umgebungs-Shop', 'example.com']);
+    setSetting(db, 'own_name', 'Konfigurierter Shop');
+    setSetting(db, 'own_url', 'https://shop.example.org');
+    assert.deepEqual(ownNames(db), ['Konfigurierter Shop', 'shop.example.org']);
+    setSetting(db, 'market_own_names', 'Alias 1, Alias 2');
+    assert.deepEqual(ownNames(db), ['Alias 1', 'Alias 2']);
+  } finally {
+    for (const [i, key] of ['OWN_SHOP_NAME', 'OWN_SHOP_URL'].entries()) {
+      if (saved[i] === undefined) delete process.env[key];
+      else process.env[key] = saved[i];
+    }
+    db.close();
+  }
 });

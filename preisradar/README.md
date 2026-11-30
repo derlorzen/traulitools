@@ -1,6 +1,6 @@
 # Preisradar
 
-Web-App für den Preisvergleich von belkai.de (Shopware 6) mit frei wählbaren Mitbewerbern.
+Web-App für die Preisbeobachtung und Wettbewerbsanalyse eigener Online-Shops mit frei wählbaren Mitbewerbern. Unterstützt Shopware 6, CSV-Import und eigene Produkt-Sitemaps.
 Node 22, SQLite (eingebaut), keine externen Dienste, keine Tracker oder Fremd-Fonts.
 
 ## Ablauf
@@ -16,6 +16,8 @@ Node 22, SQLite (eingebaut), keine externen Dienste, keine Tracker oder Fremd-Fo
 Beim ersten Aufruf legst du im Browser Benutzername und Passwort an (nur einmal möglich; mit `SETUP_TOKEN` zusätzlich per Einrichtungscode geschützt).
 Danach unter **Einstellungen** den Shopware-Zugang eintragen: Shopware-Admin → Einstellungen → System → Integrationen → Integration anlegen (Lesezugriff reicht), Client-ID und Secret kopieren. „Verbindung testen" prüft den Zugang. Das Secret wird verschlüsselt in der Datenbank gespeichert (Schlüssel: `SECRET_KEY` oder automatisch `/data/secret.key`).
 Importiert werden aktive, kaufbare Produkte (Varianten erben Preis/EAN vom Hauptprodukt). Preise aus Preislisten/Regeln werden nicht berücksichtigt, nur der Standard-Bruttopreis.
+
+Eine Neuinstallation enthält keine vorkonfigurierten Shops, Mitbewerber oder Produkt-Sitemaps. Den eigenen Shop und seine Datenquellen legst du unter **Einstellungen** fest. Optional kannst du für eine automatisierte Ersteinrichtung `data/bootstrap.example.json` als Vorlage für eine eigene `data/bootstrap.json` nutzen oder `BOOTSTRAP_FILE` auf eine eigene Datei setzen (bei persistentem Storage z. B. `/data/bootstrap.json`). Die lokale Bootstrap-Datei wird nicht versioniert.
 
 ## Starten
 ```
@@ -74,7 +76,7 @@ Claude Code: `claude mcp add --transport http preisradar https://<host>/mcp --he
 
 ## Google Search Console
 
-Einstellungen → „Google Search Console“: Property (`sc-domain:belkai.de` oder `https://www.belkai.de/`) und JSON-Schlüssel eines Dienstkontos (Search Console API aktiviert, Dienstkonto-E-Mail in der Search Console als Nutzer „Eingeschränkt“ eingetragen). Abgleich täglich (Seiten, Suchanfragen je Seite, 90 Tage Tagesverlauf; letzte 28 Tage, Daten 2–3 Tage verzögert). Bereich „Sichtbarkeit“: Kennzahlen, Verlauf, Chancen aus Preis und Suche, Produktseiten, Suchanfragen. Preisliste sortierbar nach Impressionen/Klicks, Empfehlungen nach „Nachfrage × Abstand“. Testumgebung: `GSC_API_BASE`, `GSC_TOKEN_URL`.
+Einstellungen → „Google Search Console“: Property (`sc-domain:example.com` oder `https://shop.example.com/`) und JSON-Schlüssel eines Dienstkontos (Search Console API aktiviert, Dienstkonto-E-Mail in der Search Console als Nutzer „Eingeschränkt“ eingetragen). Abgleich täglich (Seiten, Suchanfragen je Seite, 90 Tage Tagesverlauf; letzte 28 Tage, Daten 2–3 Tage verzögert). Bereich „Sichtbarkeit“: Kennzahlen, Verlauf, Chancen aus Preis und Suche, Produktseiten, Suchanfragen. Preisliste sortierbar nach Impressionen/Klicks, Empfehlungen nach „Nachfrage × Abstand“. Testumgebung: `GSC_API_BASE`, `GSC_TOKEN_URL`.
 
 ## Shopware-Abgleich, Mindestmarge
 

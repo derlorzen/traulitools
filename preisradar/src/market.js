@@ -20,7 +20,7 @@ export const apifyToken = (db) => getSetting(db, 'apify_token') || process.env.A
 export function ownNames(db) {
   const v = getSetting(db, 'market_own_names') || getSetting(db, 'idealo_own_names');
   if (v) return v.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
-  const name = getSetting(db, 'own_name') || process.env.OWN_SHOP_NAME || 'BelKai';
+  const name = getSetting(db, 'own_name') || process.env.OWN_SHOP_NAME || '';
   let host = '';
   try { host = new URL(getSetting(db, 'own_url') || process.env.OWN_SHOP_URL || '').hostname.replace(/^www\./, ''); } catch { /* nur der Name */ }
   return [name, host].filter(Boolean);
