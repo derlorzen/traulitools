@@ -1091,3 +1091,6 @@ span.sig.good { background: var(--good-bg); color: var(--good); cursor: default;
 .tplbox ul.tplpages li.ok { color: var(--good, #1a7f37); }
 .tplbox ul.tplpages li.bad { color: var(--bad, #b42318); }
 .tplbox ul.tplpages a { color: inherit; }
+
+.legal-links { margin-top:auto; font-size: 13px; padding: 8px 0; color: var(--ink); }
+.legal-links a { color:inherit; text-decoration:underline; }
